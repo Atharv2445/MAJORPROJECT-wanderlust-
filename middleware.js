@@ -1,4 +1,5 @@
 const listing=require("./models/listing.js");
+const Review = require("./models/review.js");
 const { listingSchema , reviewSchema } = require("./schema.js");
 const ExpressError=require("./utils/ExpressError.js");
 
@@ -35,7 +36,7 @@ module.exports.isOwner=async(req,res,next)=>{
   let listingDetail= await listing.findById(id);
  if(!listingDetail.owner.equals(res.locals.currUser._id)){ //authorization
 
-            req.flash("error","You don't have permission to edit");
+            req.flash("error","You are not the owner of this listing");
             return res.redirect(`/listings/${id}`);
          }
 
@@ -63,4 +64,17 @@ module.exports.validateReview=(req,res,next)=>{//we can write this also directly
        next();
      }
 
+}
+
+//authorization, if he is not reviewAuther then he can't delete the review.
+module.exports.isReviewAuther=async(req,res,next)=>{
+    let {id,reviewId}=req.params;
+  let review= await Review.findById(reviewId);
+ if(!review.auther.equals(res.locals.currUser._id)){ //authorization
+
+            req.flash("error","You are not the auther of this review");
+            return res.redirect(`/listings/${id}`);
+         }
+
+         next();
 }

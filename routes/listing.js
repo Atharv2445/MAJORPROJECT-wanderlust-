@@ -4,8 +4,8 @@ const router=express.Router();
 const wrapAsync = require('../utils/WrapAsync');
 const listing=require("../models/listing.js");
 const { listingSchema } = require("../schema.js"); 
-
 const {isLoggedIn,isOwner,valdiateListing}=require("../middleware.js");
+const { populate } = require('../models/user.js');
 
 
 
@@ -35,7 +35,7 @@ router.get("/new" ,isLoggedIn,(req,res)=>{
 router.get("/:id" ,wrapAsync(async(req,res)=>{
     let {id}=req.params;
     
-   const listingDetail= await listing.findById(id).populate("reviews").populate("owner");
+   const listingDetail= await listing.findById(id).populate({path:"reviews",populate:{path:"auther"},}).populate("owner");
      if(!listingDetail){
          req.flash("error","Listing is requested for does not exists!");//error flash-message if listing is deleted someone still try to access.
          return res.redirect("/listings");

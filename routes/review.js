@@ -4,7 +4,7 @@ const wrapAsync = require('../utils/WrapAsync');
 const listing=require("../models/listing.js");
 const review=require("../models/review.js");
 
-const { validateReview }=require("../middleware.js");
+const { validateReview ,isLoggedIn,isReviewAuther}=require("../middleware.js");
 
 
 
@@ -14,11 +14,14 @@ const { validateReview }=require("../middleware.js");
 
 //review form submition
 
-router.post("/",validateReview ,wrapAsync( async(req,res)=>{
+router.post("/",isLoggedIn,validateReview ,wrapAsync( async(req,res)=>{
    let { id } = req.params;
     let targetListing = await listing.findById(id);
     const newReview = new review(req.body.review); 
+    newReview.auther=req.user._id;
+    console.log(newReview);
      targetListing.reviews.push(newReview);
+
 
     await newReview.save();
     await targetListing.save();
@@ -33,7 +36,7 @@ router.post("/",validateReview ,wrapAsync( async(req,res)=>{
 
 //review delete
 
-router.delete("/:reviewId",wrapAsync(async(req,res)=>{
+router.delete("/:reviewId",isReviewAuther,wrapAsync(async(req,res)=>{
 
     let {id,reviewId}=req.params;
     await listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}}); 
@@ -41,7 +44,7 @@ router.delete("/:reviewId",wrapAsync(async(req,res)=>{
      req.flash("success"," Review Deleted!");
 
     res.redirect(`/listings/${id}`);
-                 
+
                 
 }));
 
