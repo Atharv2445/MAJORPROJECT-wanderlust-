@@ -7,6 +7,7 @@ const { listingSchema } = require("../schema.js");
 const {isLoggedIn,isOwner,valdiateListing}=require("../middleware.js");
 const { populate } = require('../models/user.js');
 
+const listingController=require("../controllers/listing.js");
 
 
 
@@ -16,132 +17,27 @@ const { populate } = require('../models/user.js');
 
 
 //allListings
- router.get("/",wrapAsync(async (req,res)=>{
-   const allListings= await listing.find({});
-   res.render("index.ejs",{allListings});
-
-
-}));
+ router.get("/",wrapAsync(listingController.index));
 
 //create new listings
-router.get("/new" ,isLoggedIn,(req,res)=>{
-
-    res.render("new.ejs");
-
-});
+router.get("/new" ,isLoggedIn,listingController.renderNewForm);
 
 //show in detail
 
-router.get("/:id" ,wrapAsync(async(req,res)=>{
-    let {id}=req.params;
-    
-   const listingDetail= await listing.findById(id).populate({path:"reviews",populate:{path:"auther"},}).populate("owner");
-     if(!listingDetail){
-         req.flash("error","Listing is requested for does not exists!");//error flash-message if listing is deleted someone still try to access.
-         return res.redirect("/listings");
-    }
-   res.render("show.ejs",{listingDetail});
-   console.log(listingDetail);
-
-
-}));
+router.get("/:id" ,wrapAsync(listingController.showListings));
 
 
 
-router.post("/",valdiateListing,wrapAsync(async(req,res)=>{//u can see here valdiateListing middleware that first valdiate and futher work will start.
-
-    // if(!req.body.listing){
-
-    //     throw new ExpressError(400,"send a valid data for listings");//handling errors on server side like from hoppscotch when we directly dealing with the serverside.
-    //     //basically i'm throwing my custome error.
-    // }
-    //but we have used joi for handling server-side error.because every time throwing errors make code bulkey.
-
-   
-    
-    let {title,description,image,price,location,country}=req.body;
-    const result=listingSchema.validate(req.body);
-    console.log(result);
-
-    const newListing=new listing({
-
-          title:title,
-          description:description,
-          image:image,
-          price:price,
-          location:location,
-          country:country,
-
-
-    });
-
-   newListing.owner=req.user._id;
-    await newListing.save();
-    req.flash("success","New Listing Created!");
-   
-
-
-    res.redirect("/listings");
-}));
+router.post("/",valdiateListing,wrapAsync(listingController.createListing));
 
 //edit
 
-router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
-    
+router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(listingController.renderEditForm));
 
-    let {id}=req.params;
-    const listingDetail= await listing.findById(id);
-      if(!listingDetail){
-         req.flash("error","Listing is requested for does not exists!");//error flash-message if listing is deleted someone still try to access.
-         return res.redirect("/listings");
-    }
-    res.render("edit.ejs",{listingDetail});
+//update route
+router.patch("/:id",valdiateListing,isOwner,wrapAsync(listingController.updateListing));
 
-
-
-}));
-
-router.patch("/:id",valdiateListing,isOwner,wrapAsync(async(req,res)=>{//u can see here valdiateListing middleware that first valdiate and futher work will start.
-    // if(!req.body.listing){
-
-    //     throw new ExpressError(400,"send a valid data for listings");//handling errors on server side like from hoppscotch when we directly dealing with the serverside.
-    //     //basically i'm throwing my custome error.
-     //but we have used joi for handling server-side error.because every time throwing errors make code bulkey.
-
-    
-    let {id}=req.params;
-
-    
-    
-           let {title,description,image,price,location,country}=req.body;
-          const updated=await listing.findByIdAndUpdate(id,{
-
-        title:title,
-        description:description,
-        image:image,
-        price:price,
-        location:location,
-        country:country,
-
-    } );         
-
-
-        req.flash("success","Listing Updated!");
-
-    res.redirect(`/listings/${id}`);
-
-
-}));
-
-router.delete("/:id",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
-    let {id}=req.params;
-
-    let deleted=await listing.findByIdAndDelete(id);
-    console.log(deleted);
-     req.flash("success","Listing Deleted!");
-
-    res.redirect("/listings");
-}));
+router.delete("/:id",isLoggedIn,isOwner,wrapAsync(listingController.destroyListing));
 
 
 module.exports=router;

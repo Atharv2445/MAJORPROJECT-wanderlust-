@@ -8,7 +8,7 @@ const userSchema=new Schema({
         type:String,
         require:true,
     },
-   
+    
     
 });
 userSchema.plugin(passportLocalMongoose.default);//it is automatically add the hashing salting features.
