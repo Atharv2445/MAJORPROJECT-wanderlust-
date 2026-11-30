@@ -1,32 +1,32 @@
-<% layout('/layouts/boilerplate') -%>
+  <% layout('/layouts/boilerplate') -%>
 
-<body>
-<br>
-<h2>All listings</h2>
-<br>
+  <body>
+  <br>
+  <h2>All listings</h2>
+  <br>
 
-  <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-s-1">
-    <% for(let list of allListings){%>
-   <a href="http://localhost:8080/listings/<%=list.id%> "class="listing-link">
-   <div class="card col listing-card" style="width: 20rem;" >
-           <img src="<%=list.image%>" class="card-img-top" alt="...">
-           <div class="card-img-overlay"> </div>
-    
-      <div class="card-body">
-        <p class="card-text"><b><%=list.title%></b>
-          <br>
-          &#8377;<%= list.price.toLocaleString("en-IN") %> / night
-        </p>
-      </div>
-  </div>
-  </a>
-    <% } %>
-
-  </div>
-    
-         <form method="get" action="listings/new">
-          <button>create</button>
-         </form>
+    <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-s-1">
+      <% for(let list of allListings){%>
+    <a href="http://localhost:8080/listings/<%=list.id%> "class="listing-link">
+    <div class="card col listing-card"  >
+            <img src="<%=list.image%>" class="card-img-top" alt="...">
+            <div class="card-img-overlay"> </div>
       
-    
-</body>
+        <div class="card-body">
+          <p class="card-text"><b><%=list.title%></b>
+            <br>
+            &#8377;<%= list.price.toLocaleString("en-IN") %> / night
+          </p>
+        </div>
+    </div>
+    </a>
+      <% } %>
+
+    </div>
+      
+          <form method="get" action="listings/new">
+            <button>create</button>
+          </form>
+        
+      
+  </body>

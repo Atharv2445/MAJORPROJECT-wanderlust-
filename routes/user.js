@@ -6,82 +6,28 @@ const User=require("../models/user.js");
 const WrapAsync = require('../utils/WrapAsync.js');
 const passport=require("passport");
 const { saveRedirectUrl } = require('../middleware.js');
-//sign-up page
-router.get("/signup",(req,res)=>{
-res.render("users/signup.ejs");
 
-})
+const userController=require("../controllers/user.js");
 
 
-router.post("/signup",WrapAsync(async(req,res)=>{
 
-  try{
-    let {username,email,password}=req.body;
-    const newUser= new User(
-        {
-            username:username,
-            email:email,
-        }
-    );
+//sign-up page (passport)
+router.get("/signup",userController.renderSignupForm);
 
-   const registeredUser= await User.register(newUser,password);
-   console.log(registeredUser);
-   req.login(registeredUser,(err)=>{
-    if(err){
-
-      return next(err);
-       
-    }
-      req.flash("success","Welcome To wandurlust!")
-      res.redirect("/listings");
-
-   })
-} catch(err){
-    
-    req.flash("error",err.message);
-    res.redirect("/signup");
-
-
-}}));
+router.post("/signup",WrapAsync(userController.signup));
  
-//login page
+//login page (passport)
 
-router.get("/login",(req,res)=>{
+router.get("/login",userController.renderLoginForm);
 
-
-     res.render("users/login.ejs");
-
-
-
-});
-
-router.post("/login",saveRedirectUrl, passport.authenticate('local', { failureRedirect: '/login',failureFlash:true }),
-(req,res)=>{
-  req.flash("success","Welcome back to Wanderlust! You are logged in! ");
-  let redirectUrl=res.locals.redirectUrl || "/listings";
-  res.redirect(redirectUrl);
-
-})
+router.post("/login",saveRedirectUrl, passport.authenticate('local', { failureRedirect: '/login',failureFlash:true } ,),
+userController.login
+)
 
 
-//logout
+//logout (passport)
 
-router.get("/logout",(req,res)=>{
-req.logOut((err)=>{
-  if (err){
-
-    return next(err);
-  }
-  req.flash("success","you  are logged out!");
-  res.redirect("/listings");
-
-})
-
-
-})
-
-
-
+router.get("/logout",userController.logout);
 
 
 module.exports=router;
